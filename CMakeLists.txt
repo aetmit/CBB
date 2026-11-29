@@ -33,6 +33,8 @@ add_executable(cbb
     src/analysis/type.cpp
     src/analysis/lowerer.cpp
     src/analysis/hir.cpp
+
+    src/mir/cfg.cpp
 )
 
 target_compile_options(cbb PRIVATE
