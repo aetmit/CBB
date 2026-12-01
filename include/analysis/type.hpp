@@ -1,21 +1,12 @@
 #ifndef CBB_ANALYSIS_TYPE_HPP
 #define CBB_ANALYSIS_TYPE_HPP
 
-#include <ostream>
+#include "core/type.hpp"
 
 namespace cbb {
 
 namespace sema {
 
-enum class type {
-    int_,
-
-    bool_,
-
-    error,
-};
-
-std::ostream &operator<<(std::ostream &os, const type &type);
 
 enum class value_cat {
     lvalue,
@@ -25,10 +16,10 @@ enum class value_cat {
 };
 
 struct type_info {
-    type type; 
+    core::type type; 
     value_cat category;
 
-    constexpr type_info(enum type type, value_cat category): type(type), category(category) {}
+    constexpr type_info(enum core::type type, value_cat category): type(type), category(category) {}
 
     static const type_info error;
 
@@ -36,7 +27,7 @@ struct type_info {
     bool operator!=(const type_info &other) const;
 };
 
-inline constexpr type_info type_info::error(type::error, value_cat::invalid);
+inline constexpr type_info type_info::error(core::type::error, value_cat::invalid);
     
 } // namespace sema
 

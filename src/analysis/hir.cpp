@@ -9,6 +9,8 @@ namespace cbb {
 
 namespace sema {
 
+using core::type;
+
 program::program(std::unique_ptr<core::arena> arena, std::vector<function*> body): arena(std::move(arena)), body(std::move(body)) {}
 
 stmt::stmt(hirid id, exprstmt exprstmt): id(id), value(std::in_place_type<struct exprstmt>, std::move(exprstmt)) {}

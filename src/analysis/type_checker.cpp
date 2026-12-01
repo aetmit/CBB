@@ -14,6 +14,7 @@ namespace cbb {
 namespace sema {
 
 namespace ast = parser;
+using core::type;
 
 type_checker::type_checker(): function_context_(std::nullopt) {}
 

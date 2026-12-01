@@ -38,20 +38,20 @@ private:
         constexpr nodedata(parser::nodeid id, core::span span): id(id), span(span) {}
     };
 
-    type get_annotation_type(parser::type_syntax syntax) const;
+    core::type get_annotation_type(parser::type_syntax syntax) const;
 
-    bool convertible(type from, type target) const;
+    bool convertible(core::type from, core::type target) const;
 
-    std::optional<type> check_binary_type(parser::binaryop_type op, type lhs, type rhs) const;
-    std::optional<type> check_unary_type(parser::unaryop_type op, type a) const;
+    std::optional<core::type> check_binary_type(parser::binaryop_type op, core::type lhs, core::type rhs) const;
+    std::optional<core::type> check_unary_type(parser::unaryop_type op, core::type a) const;
 
     // internal representation of all the things that we need to keep track of when type checking
     // a function
     struct function_context {
-        type return_type; 
+        core::type return_type; 
         functionid id;
 
-        constexpr function_context(type return_type, functionid id): return_type(return_type), id(id) {}
+        constexpr function_context(core::type return_type, functionid id): return_type(return_type), id(id) {}
     };
 
     std::optional<function_context> function_context_;

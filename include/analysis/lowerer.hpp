@@ -66,7 +66,7 @@ private:
         return expr;
     }
 
-    function *alloc_function(functionid id, type return_type, std::optional<function_block> body, std::vector<param> params);
+    function *alloc_function(functionid id, core::type return_type, std::optional<function_block> body, std::vector<param> params);
 
 };
     

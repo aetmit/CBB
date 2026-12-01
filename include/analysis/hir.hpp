@@ -164,19 +164,19 @@ struct param {
     hirid id;
     // id of the actual variable
     localid local_id;
-    type type;
+    core::type type;
 
-    param(hirid id, localid local_id, enum type type);
+    param(hirid id, localid local_id, enum core::type type);
 };
 
 struct function {
     functionid id;
-    type return_type;
+    core::type return_type;
 
     std::optional<function_block> body;
     std::vector<param> params;
 
-    function(functionid id, type return_type, std::optional<function_block> body, std::vector<param> params);
+    function(functionid id, core::type return_type, std::optional<function_block> body, std::vector<param> params);
 };
 
 struct program {
@@ -201,7 +201,7 @@ private:
     void format_expr(std::ostream &out, const expr *node, std::size_t depth);
     void format_stmt(std::ostream &out, const stmt *node, std::size_t depth);
 
-    const char *type_name(type t);
+    const char *type_name(core::type t);
     const char *value_cat_name(value_cat cat);
     const char *binary_name(binarytype op);
     const char *unary_name(unarytype op);

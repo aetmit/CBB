@@ -18,6 +18,7 @@ namespace cbb {
 namespace sema {
 
 namespace ast = parser;
+using core::type;
 
 lowerer::lowerer(): current_hirid_(0), arena_(nullptr) {}
 

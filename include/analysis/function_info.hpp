@@ -10,10 +10,10 @@ namespace cbb {
 namespace sema {
 
 struct signature {
-    type return_type;
-    std::vector<type> param_types;
+    core::type return_type;
+    std::vector<core::type> param_types;
 
-    signature(type return_type, std::vector<type> param_types);
+    signature(core::type return_type, std::vector<core::type> param_types);
 
     bool operator==(const signature&) const = default;
 };

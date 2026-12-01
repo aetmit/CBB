@@ -11,7 +11,9 @@ namespace cbb {
 
 namespace sema {
 
+// conviennt aliases
 namespace ast = parser;
+using core::type;
 
 signature::signature(type return_type, std::vector<type> param_types): return_type(return_type), param_types(std::move(param_types)) {}
 

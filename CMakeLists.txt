@@ -18,6 +18,7 @@ add_executable(cbb
     src/core/span.cpp
     src/core/arena.cpp
     src/core/diagnostics.cpp
+    src/core/type.cpp
 
     src/lexer/lexer.cpp 
     src/lexer/token.cpp 
