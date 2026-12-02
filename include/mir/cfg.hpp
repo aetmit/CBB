@@ -10,6 +10,7 @@
 #include <cstdint>
 
 #include "analysis/ids.hpp"
+#include "core/type.hpp"
 
 namespace cbb {
 
@@ -76,11 +77,18 @@ struct literal {
     explicit constexpr literal(bool value): value(value) {}
 };
 
+struct function_ref {
+    functionid function;
+
+    explicit constexpr function_ref(functionid function): function(function) {}
+};
+
 struct operand {
-    std::variant<literal, mirid> value;
+    std::variant<literal, mirid, function_ref> value;
 
     explicit constexpr operand(literal lit): value(lit) {}
     explicit constexpr operand(mirid id): value(id) {}
+    explicit constexpr operand(function_ref ref): value(ref) {}
 };
 
 struct load {
@@ -91,10 +99,14 @@ struct load {
 };
 
 struct store {
+    // where we are storing
     localid destination;
+    // thing we are storing
     mirid source;
+    // result of the actual store instruction
+    operand out;
 
-    constexpr store(localid destination, mirid source): destination(destination), source(source) {}
+    constexpr store(localid destination, mirid source, operand out): destination(destination), source(source), out(out) {}
 };
 
 enum class binarytype {
@@ -124,22 +136,36 @@ struct binary {
         destination(destination), op(op), left(left), right(right) {}
 };
 
+enum class unarytype {
+    negate,
+    logical_not,
+};
+
+struct unary {
+    mirid destination;
+    unarytype op;
+    operand value;
+
+    constexpr unary(mirid destination, unarytype op, operand value): destination(destination), op(op), value(value) {}
+};
+
 struct call {
     std::optional<mirid> destination;
-    functionid callee;
+    operand callee;
     std::vector<operand> arguments;
 
-    constexpr call(std::optional<mirid> destination, functionid callee, std::vector<operand> arguments):
+    constexpr call(std::optional<mirid> destination, operand callee, std::vector<operand> arguments):
         destination(destination), callee(callee), arguments(std::move(arguments)) {}
 };
 
 struct instruction {
-    std::variant<load, store, binary, call> value;
+    std::variant<load, store, binary, call, unary> value;
 
     explicit constexpr instruction(load l): value(std::in_place_type<load>, std::move(l)) {}
     explicit constexpr instruction(store s): value(std::in_place_type<store>, std::move(s)) {}
     explicit constexpr instruction(binary b): value(std::in_place_type<binary>, std::move(b)) {}
     explicit constexpr instruction(call c): value(std::in_place_type<call>, std::move(c)) {}
+    explicit constexpr instruction(unary u): value(std::in_place_type<unary>, std::move(u)) {}
 };
 
 // we dont do return_stmt like we did in hir and ast because statements dont exist in the same way
@@ -190,6 +216,9 @@ struct basic_block {
 
 struct param {
     localid local;
+    core::type type;
+
+    constexpr param(localid local, core::type type): local(local), type(type) {}
 };
 
 struct function {
@@ -197,7 +226,20 @@ struct function {
 
     std::vector<param> params;
 
+    // indexed via localids
+    std::vector<core::type> locals;
+
+    // if a function has a bosy then its entry will always be the first element
     std::vector<basic_block> blocks;
+
+    constexpr function(functionid id, std::vector<param> params, std::vector<core::type> locals, std::vector<basic_block> blocks):
+        id(id), params(std::move(params)), locals(std::move(locals)), blocks(std::move(blocks)) {}
+};
+
+struct module {
+    std::vector<function> functions;
+
+    constexpr module(std::vector<function> functions): functions(std::move(functions)) {}
 };
 
 } // namespace mir
