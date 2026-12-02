@@ -102,7 +102,7 @@ struct store {
     // where we are storing
     localid destination;
     // thing we are storing
-    mirid source;
+    operand source;
     // result of the actual store instruction
     operand out;
 
@@ -224,6 +224,8 @@ struct param {
 struct function {
     functionid id;   
 
+    core::type return_type;
+
     std::vector<param> params;
 
     // indexed via localids
@@ -232,8 +234,8 @@ struct function {
     // if a function has a bosy then its entry will always be the first element
     std::vector<basic_block> blocks;
 
-    constexpr function(functionid id, std::vector<param> params, std::vector<core::type> locals, std::vector<basic_block> blocks):
-        id(id), params(std::move(params)), locals(std::move(locals)), blocks(std::move(blocks)) {}
+    constexpr function(functionid id, core::type return_type, std::vector<param> params, std::vector<core::type> locals, std::vector<basic_block> blocks):
+        id(id), return_type(return_type), params(std::move(params)), locals(std::move(locals)), blocks(std::move(blocks)) {}
 };
 
 struct module {
