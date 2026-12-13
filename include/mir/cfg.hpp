@@ -5,6 +5,7 @@
 #include <optional>
 #include <vector>
 #include <utility>
+#include <string>
 
 #include <cstddef>
 #include <cstdint>
@@ -24,6 +25,12 @@ struct blockid {
     constexpr blockid &operator++() {
         ++value;
         return *this;
+    }
+
+    constexpr blockid operator++(int) {
+        blockid tmp = *this;
+        ++(*this);
+        return tmp;
     }
  
     constexpr bool operator==(const blockid &) const = default;
@@ -50,6 +57,12 @@ struct mirid {
     constexpr mirid &operator++() {
         ++value;
         return *this;
+    }
+
+    constexpr mirid operator++(int) {
+        mirid tmp = *this;
+        ++(*this);
+        return tmp;
     }
 
     constexpr bool operator==(const mirid&) const = default;
@@ -106,7 +119,8 @@ struct store {
     // result of the actual store instruction
     operand out;
 
-    constexpr store(localid destination, mirid source, operand out): destination(destination), source(source), out(out) {}
+    constexpr store(localid destination, operand source, operand out):
+        destination(destination), source(source), out(out) {}
 };
 
 enum class binarytype {
@@ -238,10 +252,18 @@ struct function {
         id(id), return_type(return_type), params(std::move(params)), locals(std::move(locals)), blocks(std::move(blocks)) {}
 };
 
-struct module {
+struct mod {
     std::vector<function> functions;
 
-    constexpr module(std::vector<function> functions): functions(std::move(functions)) {}
+    constexpr mod(std::vector<function> functions): functions(std::move(functions)) {}
+};
+
+class cfg_formatter {
+public:
+    cfg_formatter() = default;
+
+    std::string format(const mod &program);
+private:
 };
 
 } // namespace mir

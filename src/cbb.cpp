@@ -11,6 +11,8 @@
 #include "parser/ast.hpp"
 #include "analysis/analysis.hpp"
 #include "analysis/hir.hpp"
+#include "mir/cfg.hpp"
+#include "mir/builder.hpp"
 
 namespace cbb {
 
@@ -65,6 +67,13 @@ int run(int argc, const char *argv[]) {
     sema::hir_formatter hir_formatter;
     auto formatted_hir = hir_formatter.format(hir);
     std::cout << "HIR:\n" << formatted_hir << "\n\n";
+
+    mir::builder builder;
+    auto cfg = builder.compile_program(hir);
+
+    mir::cfg_formatter cfg_formatter;
+    auto formatted_cfg = cfg_formatter.format(cfg);
+    std::cout << "CFG:\n" << formatted_cfg << "\n\n";
 
     return 0;
 }

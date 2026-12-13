@@ -36,6 +36,7 @@ add_executable(cbb
     src/analysis/hir.cpp
 
     src/mir/cfg.cpp
+    src/mir/builder.cpp
 )
 
 target_compile_options(cbb PRIVATE
