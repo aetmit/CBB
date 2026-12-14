@@ -129,6 +129,18 @@ std::ostream& operator<<(std::ostream& os, const token_type& type) {
             os << "equal equal";
             break;
 
+        case token_type::while_:
+            os << "while";
+            break;
+
+        case token_type::break_:
+            os << "break";
+            break;
+        
+        case token_type::continue_:
+            os << "continue";
+            break;
+
         default:
             os << "unknown";
             break;

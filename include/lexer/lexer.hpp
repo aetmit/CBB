@@ -74,7 +74,7 @@ private:
         token_type type;
     };
 
-    static constexpr auto keywords_ = std::array<keyword, 7>{{
+    static constexpr auto keywords_ = std::array<keyword, 10>{{
         {"int", token_type::int_},
         {"false", token_type::false_},
         {"true", token_type::true_},
@@ -82,6 +82,9 @@ private:
         {"return", token_type::return_},
         {"if", token_type::if_},
         {"else", token_type::else_},
+        {"while", token_type::while_},
+        {"break", token_type::break_},
+        {"continue", token_type::continue_},
     }};
 
 

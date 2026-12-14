@@ -43,6 +43,11 @@ enum class token_type {
 
     return_,
 
+    while_,
+
+    break_,
+    continue_,
+
     if_,
     else_,
 

@@ -374,9 +374,12 @@ std::optional<type> type_checker::check_binary_type(ast::binaryop_type op, type 
             break;
         case binaryop_type::equal:
         case binaryop_type::not_equal:
-            // currently this is always valid because equality can be aplied on both int and bool
-            // and both result in bool
-            return type::bool_;
+            if (lhs == type::int_ && rhs == type::int_) {
+                return type::bool_;
+            } else if (lhs == type::bool_ && rhs == type::bool_) {
+                return type::bool_;
+            }
+            return std::nullopt;
         case binaryop_type::logical_and:
         case binaryop_type::logical_or:
             if (lhs == type::bool_ && rhs == type::bool_) {
