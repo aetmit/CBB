@@ -53,6 +53,20 @@ stmt::stmt(nodeid id, core::span span):
     id(id), span(span),
     value(std::in_place_type<std::monostate>) {}
 
+stmt::stmt(nodeid id, core::span span, while_loop while_loop):
+    id(id), span(span),
+    value(std::in_place_type<struct while_loop>, std::move(while_loop)) {}
+
+stmt::stmt(nodeid id, core::span span, break_stmt break_stmt): 
+    id(id), span(span),
+    value(std::in_place_type<struct break_stmt>, std::move(break_stmt)) {} // idk if we actually needed std::move there cuz it may have been faster to just straight up copy 
+
+stmt::stmt(nodeid id, core::span span, continue_stmt continue_stmt):
+    id(id), span(span),
+    value(std::in_place_type<struct continue_stmt>, std::move(continue_stmt)) {} // same here
+
+while_loop::while_loop(expr *condition, stmt *body): condition(condition), body(body) {}
+
 var_decl::var_decl(std::string_view name, type_syntax type_annotation, expr *initialiser):
     name(name), type_annotation(type_annotation), initialiser(initialiser) {}
 
@@ -263,6 +277,34 @@ std::ostream &operator<<(std::ostream &os, const block &block) {
     }
 
     return os << "}";
+}
+
+std::ostream &operator<<(std::ostream &os, const while_loop &while_loop) {
+        os << "while (";
+
+    if (while_loop.condition != nullptr) {
+        os << *while_loop.condition;
+    } else {
+        os << "<null expression>";
+    }
+
+    os << ") ";
+
+    if (while_loop.body != nullptr) {
+        os << *while_loop.body;
+    } else {
+        os << "<null statement>";
+    }
+
+    return os; 
+}
+
+std::ostream &operator<<(std::ostream &os, const break_stmt &break_stmt) {
+    return os << "break;";
+}
+
+std::ostream &operator<<(std::ostream &os, const continue_stmt &continue_stmt) {
+    return os << "continue;";
 }
 
 std::ostream &operator<<(std::ostream &os, const function_block &block) {
@@ -693,6 +735,36 @@ void ast_formatter::format_statement(
                 os << "else_clause:\n";
                 format_statement(os, value.else_clause, indent + 2);
             }
+        } else if constexpr (std::is_same_v<T, while_loop>) {
+            os << "WhileLoop (id=" << statement->id << ")\n";
+
+            write_indent(os, indent + 1);
+            os << "span: ";
+            write_span(os, statement->span);
+            os << "\n";
+
+            write_indent(os, indent + 1);
+            os << "condition:\n";
+            format_expression(os, value.condition, indent + 2);
+
+            write_indent(os, indent + 1);
+            os << "body:\n";
+            format_statement(os, value.body, indent + 2);
+        } else if constexpr (std::is_same_v<T, break_stmt>) {
+            os << "BreakStatement (id=" << statement->id << ")\n";
+
+            write_indent(os, indent + 1);
+            os << "span: ";
+            write_span(os, statement->span);
+            os << "\n";
+
+        } else if constexpr (std::is_same_v<T, continue_stmt>) {
+            os << "ContinueStatement (id=" << statement->id << ")\n";
+
+            write_indent(os, indent + 1);
+            os << "span: ";
+            write_span(os, statement->span);
+            os << "\n";
         }
     }, statement->value);
 }

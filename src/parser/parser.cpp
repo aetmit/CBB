@@ -218,6 +218,12 @@ stmt *parser::parse_statement() {
             return parse_return();
         case lexer::token_type::if_:
             return parse_if();
+        case lexer::token_type::while_:
+            return parse_while();
+        case lexer::token_type::break_:
+            return parse_break();
+        case lexer::token_type::continue_:
+            return parse_continue();
         default:
             core::span span = peek().span;
             std::stringstream ss;
@@ -230,6 +236,75 @@ stmt *parser::parse_statement() {
             stmt *stmt = alloc_stmt(span);
             return stmt;
     }
+}
+
+stmt *parser::parse_break() {
+    core::span start_span = advance().span;
+
+    if (peek().type != lexer::token_type::semicolon) {
+        core::span span = peek().span;
+
+        error("expected ';'", span);
+        sync(); 
+
+        stmt *x = alloc_stmt(span);
+        return x;
+    }
+
+    core::span end_span = advance().span;
+
+    stmt *break_ = alloc_stmt(start_span.join(end_span), break_stmt());
+    return break_;
+}
+
+stmt *parser::parse_continue() {
+    core::span start_span = advance().span;
+
+    if (peek().type != lexer::token_type::semicolon) {
+        core::span span = peek().span;
+
+        error("expected ';'", span);
+        sync(); 
+
+        stmt *x = alloc_stmt(span);
+        return x;
+    }
+
+    core::span end_span = advance().span;
+
+    stmt *continue_ = alloc_stmt(start_span.join(end_span), continue_stmt());
+    return continue_;
+}
+
+stmt *parser::parse_while() {
+    core::span start_span = advance().span;
+
+    if (peek().type != lexer::token_type::open_paren) {
+        core::span span = peek().span;
+        error("expected '('", span);
+        sync();
+        stmt *stmt = alloc_stmt(span);
+        return stmt;
+    }
+    advance();
+
+    expr *condition = parse_expression();
+    
+    if (peek().type != lexer::token_type::close_paren) {
+        core::span span = peek().span;
+        error("expected ')", span);
+        sync();
+        stmt *stmt = alloc_stmt(span);
+        return stmt;
+    }
+    
+    advance();
+
+    stmt *body = parse_statement();
+
+    while_loop loop(condition, body);
+    stmt *stmt = alloc_stmt(start_span.join(body->span), loop);
+    return stmt;
 }
 
 stmt *parser::parse_if() {
@@ -294,6 +369,9 @@ stmt *parser::parse_return() {
             error("expected ';'", span);
             sync();
 
+            // no clue why i named thjis expr when its actually a statement
+            // who cares
+            //wrote this paragraph instead of fixing it
             stmt *expr = alloc_stmt(span);
             return expr;
         }

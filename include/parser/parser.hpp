@@ -89,6 +89,9 @@ private:
     stmt *parse_block();
     stmt *parse_return();
     stmt *parse_if();
+    stmt *parse_while();
+    stmt *parse_break();
+    stmt *parse_continue();
     
     type_syntax parse_type();
     bool is_builtin_type(lexer::token_type type) const;

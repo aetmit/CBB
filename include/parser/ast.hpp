@@ -199,17 +199,35 @@ struct if_stmt {
     if_stmt(expr *condition, stmt *body, stmt *else_clause);
 };
 
+struct while_loop {
+    expr *condition;
+    stmt *body;
+
+    while_loop(expr *condition, stmt *body);
+};
+
+struct break_stmt {
+    break_stmt() = default;
+};
+
+struct continue_stmt {
+    continue_stmt() = default;
+};
+
 struct stmt {
     nodeid id;
     core::span span;
 
-    std::variant<std::monostate, exprstmt, var_decl, block, return_stmt, if_stmt> value;
+    std::variant<std::monostate, exprstmt, var_decl, block, return_stmt, if_stmt, while_loop, break_stmt, continue_stmt> value;
 
     stmt(nodeid id, core::span span, exprstmt exprstmt);
     stmt(nodeid id, core::span span, var_decl var_decl);
     stmt(nodeid id, core::span span, block block);
     stmt(nodeid id, core::span span, return_stmt return_stmt);
     stmt(nodeid id, core::span span, if_stmt if_stmt);
+    stmt(nodeid id, core::span span, while_loop while_loop);
+    stmt(nodeid id, core::span span, break_stmt break_stmt);
+    stmt(nodeid id, core::span span, continue_stmt continue_stmt);
     stmt(nodeid id, core::span span);
 };
 
@@ -284,6 +302,9 @@ std::ostream &operator<<(std::ostream &os, const return_stmt &return_stmt);
 std::ostream &operator<<(std::ostream &os, const nodeid &id);
 std::ostream &operator<<(std::ostream &os, const call &call);
 std::ostream &operator<<(std::ostream &os, const if_stmt &if_stmt);
+std::ostream &operator<<(std::ostream &os, const while_loop &while_loop);
+std::ostream &operator<<(std::ostream &os, const break_stmt &break_stmt);
+std::ostream &operator<<(std::ostream &os, const continue_stmt &continue_stmt);
 
 class ast_formatter {
 public:
