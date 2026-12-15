@@ -140,16 +140,35 @@ struct if_stmt {
     if_stmt(expr *condition, stmt *body, stmt *else_clause);
 };
 
+struct while_loop {
+    expr *condition;
+
+    stmt *body;
+    
+    while_loop(expr *condition, stmt *body);
+};
+
+struct break_stmt {
+    break_stmt() = default;
+};
+
+struct continue_stmt {
+    continue_stmt() = default;
+};
+
 struct stmt {
     hirid id;
 
-    std::variant<exprstmt, var_decl, block, return_stmt, if_stmt> value;
+    std::variant<exprstmt, var_decl, block, return_stmt, if_stmt, while_loop, break_stmt, continue_stmt> value;
 
     stmt(hirid id, exprstmt exprstmt);
     stmt(hirid id, var_decl var_decl);
     stmt(hirid id, block block);
     stmt(hirid id, return_stmt return_stmt);
     stmt(hirid id, if_stmt if_stmt);
+    stmt(hirid id, while_loop while_loop);
+    stmt(hirid id, break_stmt break_stmt);
+    stmt(hirid id, continue_stmt continue_stmt);
 };
 
 struct function_block {

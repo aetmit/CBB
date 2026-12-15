@@ -96,12 +96,39 @@ stmt *lowerer::lower_stmt(const ast::stmt &stmt, context &ctx) {
         [&](const ast::if_stmt &if_stmt) -> sema::stmt* {
             return lower_if_stmt(if_stmt, ctx);
         },
+        [&](const ast::while_loop &while_loop) -> sema::stmt* {
+            return lower_while_loop(while_loop, ctx);
+        },
+        [&](const ast::break_stmt &break_stmt) -> sema::stmt* {
+            return lower_break_stmt(break_stmt, ctx);
+        },
+        [&](const ast::continue_stmt &continue_stmt) -> sema::stmt* {
+            return lower_continue_stmt(continue_stmt, ctx);
+        },
         [](std::monostate) -> sema::stmt* {
             UNREACHABLE();
         }
     }, stmt.value);     
 
     return hir_stmt;
+}
+
+stmt *lowerer::lower_while_loop(const parser::while_loop &while_loop, context &ctx) {
+    expr *condition = lower_expr(*while_loop.condition, ctx);
+
+    stmt *body = lower_stmt(*while_loop.body, ctx);
+
+    struct while_loop loop(condition, body);
+    stmt *stmt = alloc_stmt(loop);
+    return stmt;
+}
+
+stmt *lowerer::lower_continue_stmt(const parser::continue_stmt&, context&) {
+    return alloc_stmt(continue_stmt());
+}
+
+stmt *lowerer::lower_break_stmt(const parser::break_stmt&, context&) {
+    return alloc_stmt(break_stmt());
 }
 
 stmt *lowerer::lower_if_stmt(const ast::if_stmt &if_stmt, context &ctx) {

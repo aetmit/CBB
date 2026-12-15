@@ -23,9 +23,17 @@ stmt::stmt(hirid id, return_stmt return_stmt): id(id), value(std::in_place_type<
 
 stmt::stmt(hirid id, if_stmt if_stmt): id(id), value(std::in_place_type<struct if_stmt>, std::move(if_stmt)) {}
 
+stmt::stmt(hirid id, while_loop while_loop): id(id), value(std::in_place_type<struct while_loop>, std::move(while_loop)) {}
+
+stmt::stmt(hirid id, break_stmt break_stmt): id(id), value(std::in_place_type<struct break_stmt>, std::move(break_stmt)) {}
+
+stmt::stmt(hirid id, continue_stmt continue_stmt): id(id), value(std::in_place_type<struct continue_stmt>, std::move(continue_stmt)) {}
+
 var_decl::var_decl(localid id, type_info type, expr *initaliser): id(id), type(type), initaliser(initaliser) {}
 
 block::block(std::vector<stmt*> body): body(std::move(body)) {}
+
+while_loop::while_loop(expr *condition, stmt *body): condition(condition), body(body) {}
 
 exprstmt::exprstmt(struct expr *expr): expr(expr) {}
 
