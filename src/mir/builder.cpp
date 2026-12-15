@@ -1,6 +1,5 @@
 #include "mir/builder.hpp"
 
-#include <stdexcept>
 #include <unordered_map>
 #include <utility>
 #include <vector>
@@ -76,6 +75,11 @@ private:
                         collect_stmt_locals(if_stmt.else_clause);
                     }
                 },
+                [&](const sema::while_loop &loop) {
+                    collect_stmt_locals(loop.body);
+                },
+                [&](const sema::break_stmt &) {},
+                [&](const sema::continue_stmt &) {},
             }, stmt->value);
         }
     }
@@ -96,6 +100,11 @@ private:
                     collect_stmt_locals(if_stmt.else_clause);
                 }
             },
+            [&](const sema::while_loop &loop) {
+                collect_stmt_locals(loop.body);
+            },
+            [&](const sema::break_stmt &) {},
+            [&](const sema::continue_stmt &) {},
         }, stmt->value);
     }
 
@@ -115,14 +124,14 @@ private:
 
     void emit(instruction instruction) {
         if (terminated()) {
-            throw std::logic_error("cannot emit an instruction after a terminator");
+            FATAL("cannot emit an instruction after a terminator");
         }
         current_block().instructions.push_back(std::move(instruction));
     }
 
     void terminate(terminator term) {
         if (terminated()) {
-            throw std::logic_error("basic block already has a terminator");
+            FATAL("basic block already has a terminator");
         }
         current_block().term.emplace(std::move(term));
     }
@@ -172,6 +181,21 @@ private:
             [&](const sema::if_stmt &if_stmt) {
                 emit_if(if_stmt);
             },
+            [&](const sema::while_loop &loop) {
+                emit_while(loop);
+            },
+            [&](const sema::break_stmt &) {
+                if (loop_targets_.empty()) {
+                    FATAL("'break' reached MIR lowering outside a loop");
+                }
+                terminate(terminator(jmp(loop_targets_.back().first)));
+            },
+            [&](const sema::continue_stmt &) {
+                if (loop_targets_.empty()) {
+                    FATAL("'continue' reached MIR lowering outside a loop");
+                }
+                terminate(terminator(jmp(loop_targets_.back().second)));
+            },
         }, stmt.value);
     }
 
@@ -207,6 +231,29 @@ private:
         }
     }
 
+    void emit_while(const sema::while_loop &loop) {
+        const blockid header_id = append_block();
+        const blockid body_id = append_block();
+        const blockid exit_id = append_block();
+
+        terminate(terminator(jmp(header_id)));
+
+        current_ = header_id;
+        const operand condition = emit_expr(*loop.condition);
+        terminate(terminator(jmp_if(condition, body_id, exit_id)));
+
+        current_ = body_id;
+        loop_targets_.emplace_back(exit_id, header_id);
+        emit_stmt(*loop.body);
+        loop_targets_.pop_back();
+
+        if (!terminated()) {
+            terminate(terminator(jmp(header_id)));
+        }
+
+        current_ = exit_id;
+    }
+
     operand emit_expr(const sema::expr &expr) {
         return std::visit(core::overloaded {
             [&](const sema::literal &literal) -> operand {
@@ -226,7 +273,7 @@ private:
                 const operand value = emit_expr(*assignment.value);
                 const auto *target = std::get_if<sema::variable>(&assignment.target->value);
                 if (!target) {
-                    throw std::logic_error("HIR assignment target is not a variable");
+                    FATAL("HIR assignment target is not a variable");
                 }
                 emit(instruction(store(local_map_.at(target->id), value, value)));
                 return value;
@@ -327,6 +374,7 @@ private:
     std::unordered_map<sema::localid, localid> local_map_;
     std::vector<core::type> locals_;
     std::vector<basic_block> blocks_;
+    std::vector<std::pair<blockid, blockid>> loop_targets_;
     blockid current_;
     mirid next_mirid_;
 };

@@ -103,7 +103,12 @@ void hir_formatter::format_expr(
             out << "literal ";
 
             std::visit([&](const auto& v) {
-                out << v;
+                using Literal = std::decay_t<decltype(v)>;
+                if constexpr (std::is_same_v<Literal, bool>) {
+                    out << (v ? "true" : "false");
+                } else {
+                    out << v;
+                }
             }, value.value);
 
             out << '\n';
@@ -235,6 +240,23 @@ void hir_formatter::format_stmt(
                 out << "else:\n";
                 format_stmt(out, value.else_clause, depth + 3);
             }
+        } else if constexpr (std::is_same_v<T, while_loop>) {
+            indent(out, depth + 1);
+            out << "while\n";
+
+            indent(out, depth + 2);
+            out << "condition:\n";
+            format_expr(out, value.condition, depth + 3);
+
+            indent(out, depth + 2);
+            out << "body:\n";
+            format_stmt(out, value.body, depth + 3);
+        } else if constexpr (std::is_same_v<T, break_stmt>) {
+            indent(out, depth + 1);
+            out << "break\n";
+        } else if constexpr (std::is_same_v<T, continue_stmt>) {
+            indent(out, depth + 1);
+            out << "continue\n";
         }
     }, node->value);
 }
