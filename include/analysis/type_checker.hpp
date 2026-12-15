@@ -64,6 +64,9 @@ private:
     void check_vardecl(const parser::var_decl &var_decl, nodedata data, context &ctx);
     void check_return_stmt(const parser::return_stmt &return_stmt, nodedata data, context &ctx);
     void check_if_stmt(const parser::if_stmt &if_stmt, nodedata data, context &ctx);
+    void check_while_loop(const parser::while_loop &while_loop, nodedata data, context &ctx);
+    void check_continue(const parser::continue_stmt &continue_stmt, nodedata data, context &ctx);
+    void check_break(const parser::break_stmt &break_stmt, nodedata data, context &ctx);
 
     type_info check_expr(const parser::expr &expr, context &ctx);
     type_info check_binary(const parser::binary &binary, nodedata data, context &ctx);

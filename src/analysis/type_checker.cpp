@@ -47,26 +47,56 @@ void type_checker::check_function(const ast::function &function, context &ctx) {
 }
 
 void type_checker::check_stmt(const ast::stmt &stmt, context &ctx) {
+    nodedata data(stmt.id, stmt.span);
+
     std::visit(core::overloaded {
         [&](const ast::block &block) {
-            check_block(block, nodedata(stmt.id, stmt.span), ctx);
+            check_block(block, data, ctx);
         },
         [&](const ast::exprstmt &exprstmt) {
-            check_exprstmt(exprstmt, nodedata(stmt.id, stmt.span), ctx);
+            check_exprstmt(exprstmt, data, ctx);
         },
         [&](const ast::var_decl &decl) {
-            check_vardecl(decl, nodedata(stmt.id, stmt.span), ctx);
+            check_vardecl(decl, data, ctx);
         },
         [&](const ast::return_stmt &return_stmt) {
-            check_return_stmt(return_stmt, nodedata(stmt.id, stmt.span), ctx);
+            check_return_stmt(return_stmt, data, ctx);
         },
         [&](const ast::if_stmt &if_stmt) {
-            check_if_stmt(if_stmt, nodedata(stmt.id, stmt.span), ctx);
+            check_if_stmt(if_stmt, data, ctx);
+        },
+        [&](const ast::while_loop &while_loop) {
+            check_while_loop(while_loop, data, ctx);
+        },
+        [&](const ast::break_stmt &break_stmt) {
+            check_break(break_stmt, data, ctx);
+        },
+        [&](const ast::continue_stmt &continue_stmt) {
+            check_continue(continue_stmt, data, ctx);
         },
         [](std::monostate) {
             UNREACHABLE();
         }
     }, stmt.value);
+}
+
+void type_checker::check_while_loop(const parser::while_loop &while_loop, nodedata, context &ctx) {
+    type cond_type = check_expr(*while_loop.condition, ctx).type;
+
+    if (cond_type != type::error && cond_type != type::bool_) {
+        error("while loop condition must have type 'bool'", while_loop.condition->span, ctx);
+        return;
+    }
+
+    check_stmt(*while_loop.body, ctx);
+}
+
+void type_checker::check_continue(const parser::continue_stmt&, nodedata, context&) {
+    // do nothing
+}
+
+void type_checker::check_break(const parser::break_stmt &, nodedata, context&) {
+    // no nothign
 }
 
 void type_checker::check_if_stmt(const ast::if_stmt &if_stmt, nodedata, context &ctx) {
