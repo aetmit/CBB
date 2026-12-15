@@ -31,6 +31,10 @@ private:
     // we use this to check if return is placed inside a function
     bool in_fn_;
 
+    // use this to verify whether we are in a loop so we can check if break and continue
+    // are used correctly
+    int loop_depth_;
+
     template <class T>
     void error(T message, core::span span, context &ctx) {
         std::stringstream ss;
@@ -66,6 +70,9 @@ private:
     void resolve_exprstmt(const parser::exprstmt &exprstmt, nodedata data, context &ctx);
     void resolve_return_stmt(const parser::return_stmt &return_stmt, nodedata data, context &ctx);
     void resolve_if_stmt(const parser::if_stmt &if_stmt, nodedata data, context &ctx);
+    void resolve_while_loop(const parser::while_loop &while_loop, nodedata data, context &ctx);
+    void resolve_continue(const parser::continue_stmt &continue_stmt, nodedata data, context &ctx);
+    void resolve_break(const parser::break_stmt &break_stmt, nodedata data, context &ctx);
 
     void resolve_expr(const parser::expr &expr, context &ctx);
     void resolve_literal(const parser::literal &literal, nodedata data, context &ctx);

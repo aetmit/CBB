@@ -299,11 +299,11 @@ std::ostream &operator<<(std::ostream &os, const while_loop &while_loop) {
     return os; 
 }
 
-std::ostream &operator<<(std::ostream &os, const break_stmt &break_stmt) {
+std::ostream &operator<<(std::ostream &os, const break_stmt&) {
     return os << "break;";
 }
 
-std::ostream &operator<<(std::ostream &os, const continue_stmt &continue_stmt) {
+std::ostream &operator<<(std::ostream &os, const continue_stmt&) {
     return os << "continue;";
 }
 

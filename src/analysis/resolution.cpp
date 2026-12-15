@@ -19,7 +19,7 @@ signature::signature(type return_type, std::vector<type> param_types): return_ty
 
 function_info::function_info(signature sig, bool defined): sig(sig), defined(defined) {}
 
-resolver::resolver(): current_local_id_(0), current_function_id_(0), in_fn_(false) {}
+resolver::resolver(): current_local_id_(0), current_function_id_(0), in_fn_(false), loop_depth_(0) {}
 
 void resolver::resolve(const ast::program &program, context &ctx) {
     enter_scope(ctx);
@@ -174,26 +174,56 @@ void resolver::exit_scope(context &ctx) {
 }
 
 void resolver::resolve_stmt(const parser::stmt &stmt, context &ctx) {
+    nodedata data(stmt.id, stmt.span);
     std::visit(core::overloaded {
         [&](const ast::var_decl &decl) {
-            resolve_var_decl(decl, nodedata(stmt.id, stmt.span), ctx);
+            resolve_var_decl(decl, data, ctx);
         },
         [&](const ast::block &block) {
-            resolve_block(block, nodedata(stmt.id, stmt.span), ctx);
+            resolve_block(block, data, ctx);
         },
         [&](const ast::exprstmt &exprstmt) {
-            resolve_exprstmt(exprstmt, nodedata(stmt.id, stmt.span), ctx);
+            resolve_exprstmt(exprstmt, data, ctx);
         },
         [&](const ast::return_stmt &return_) {
-            resolve_return_stmt(return_, nodedata(stmt.id, stmt.span), ctx);
+            resolve_return_stmt(return_, data, ctx);
         },
         [&](const ast::if_stmt &if_stmt) {
-            resolve_if_stmt(if_stmt, nodedata(stmt.id, stmt.span), ctx);
+            resolve_if_stmt(if_stmt, data, ctx);
+        },
+        [&](const ast::while_loop &while_loop) {
+            resolve_while_loop(while_loop, data, ctx);
+        },
+        [&](const ast::break_stmt &break_stmt) {
+            resolve_break(break_stmt, data, ctx);
+        },
+        [&](const ast::continue_stmt &while_stmt) {
+            resolve_continue(while_stmt, data, ctx);
         },
         [](std::monostate) {
             UNREACHABLE();
         }
     }, stmt.value);
+}
+
+void resolver::resolve_while_loop(const parser::while_loop &while_loop, nodedata, context &ctx) {
+    resolve_expr(*while_loop.condition, ctx);
+
+    loop_depth_++;
+    resolve_stmt(*while_loop.body, ctx);
+    loop_depth_--;
+}
+
+void resolver::resolve_continue(const parser::continue_stmt&, nodedata data, context &ctx) {
+    if (loop_depth_ == 0) {
+        error("'continue' statement not in loop", data.span, ctx);
+    }
+}
+
+void resolver::resolve_break(const parser::break_stmt&, nodedata data, context &ctx) {
+    if (loop_depth_ == 0) {
+        error("'break' statement not in loop", data.span, ctx);
+    }
 }
 
 void resolver::resolve_if_stmt(const ast::if_stmt &if_stmt, nodedata, context &ctx) {
