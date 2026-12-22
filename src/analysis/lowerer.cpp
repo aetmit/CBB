@@ -227,6 +227,10 @@ expr *lowerer::lower_expr(const ast::expr &expr, context &ctx) {
         },
     }, expr.value);
 
+    if (can_apply_implicit_cast(expr.id, ctx)) {
+        return apply_applicable_implicit_casts(hir_expr, expr.id, ctx);
+    }
+
     return hir_expr;
 }
 
@@ -348,11 +352,29 @@ expr *lowerer::lower_literal(const ast::literal &literal, ast::nodeid id, contex
         [&hir_literal](std::int32_t integer) {
             hir_literal.emplace(integer);
         },
+        [&hir_literal](bool boolean) {
+            hir_literal.emplace(boolean);        
+        },
     }, literal.value);
+
 
     sema::expr *hir_expr = alloc_expr(type, *hir_literal);
 
     return hir_expr;
+}
+
+bool lowerer::can_apply_implicit_cast(ast::nodeid id, context &ctx) {
+    return ctx.conversions.contains(id);
+}
+
+expr *lowerer::apply_applicable_implicit_casts(expr *base, ast::nodeid id, context &ctx) {
+    if (auto it = ctx.conversions.find(id); it != ctx.conversions.end()) {
+        implicit_cast cast(it->second, base);
+        sema::expr *hir_cast = alloc_expr(type_info(it->second, value_cat::rvalue), cast);
+        return hir_cast;
+    }
+    // shouldnt happen
+    return nullptr;
 }
 
 hirid lowerer::next_hirid() {

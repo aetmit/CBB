@@ -5,6 +5,7 @@
 #include <unordered_map>
 
 #include "core/diagnostics.hpp"
+#include "core/type.hpp"
 #include "analysis/scope.hpp"
 #include "analysis/function_info.hpp"
 #include "analysis/ids.hpp"
@@ -30,6 +31,8 @@ struct context {
 
     std::unordered_map<parser::functionid, functionid> functions;
     std::unordered_map<parser::nodeid, functionid> function_refs;
+
+    std::unordered_map<parser::nodeid, core::type> conversions;
 };
     
 } // namespace sema

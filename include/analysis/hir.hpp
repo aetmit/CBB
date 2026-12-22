@@ -89,11 +89,18 @@ struct call {
     call(expr *callee, std::vector<expr*> arguments);
 };
 
+struct implicit_cast {
+    core::type target;
+    expr *operand;
+
+    implicit_cast(core::type target, expr *operand);
+};
+
 struct expr {
     hirid id;
     type_info type;
 
-    std::variant<unary, binary, var_assign, variable, literal, call, function_ref> value;   
+    std::variant<unary, binary, var_assign, variable, literal, call, function_ref, implicit_cast> value;   
 
     expr(hirid id, type_info type, unary unary);
     expr(hirid id, type_info type, binary binary);
@@ -102,6 +109,7 @@ struct expr {
     expr(hirid id, type_info type, literal literal);
     expr(hirid id, type_info type, call call);
     expr(hirid id, type_info type, function_ref function_ref);
+    expr(hirid id, type_info type, implicit_cast cast);
 };
 
 struct exprstmt {

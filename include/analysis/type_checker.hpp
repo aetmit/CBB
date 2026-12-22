@@ -40,7 +40,23 @@ private:
 
     core::type get_annotation_type(parser::type_syntax syntax) const;
 
-    bool convertible(core::type from, core::type target) const;
+    enum class conversion_type {
+        // types are the same
+        identity,
+
+        // bool to int
+        booltint,
+        // int to bool
+        inttbool,
+
+        // unable to convertable?
+        // grammar idk
+        invalid,
+    };
+
+    conversion_type convertible(core::type from, core::type target) const;
+    // centralised logic for making a decision on what convertible returned
+    bool inter_convertible(conversion_type type, parser::nodeid id, context &ctx);
 
     std::optional<core::type> check_binary_type(parser::binaryop_type op, core::type lhs, core::type rhs) const;
     std::optional<core::type> check_unary_type(parser::unaryop_type op, core::type a) const;

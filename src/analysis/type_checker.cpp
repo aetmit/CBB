@@ -122,7 +122,7 @@ void type_checker::check_return_stmt(const ast::return_stmt &return_stmt, nodeda
 
         function_context fn_ctx = function_context_.value();
 
-        if (return_type.type != fn_ctx.return_type) {
+        if (!inter_convertible(convertible(return_type.type, fn_ctx.return_type), return_stmt.value->id, ctx)) {
             std::ostringstream oss;
             oss << "returning '";
             oss << return_type.type;
@@ -146,34 +146,48 @@ void type_checker::check_vardecl(const ast::var_decl &decl, nodedata data, conte
         type_info init_type = check_expr(*decl.initialiser, ctx);
 
         // check if the type of the expression can be assigned to 
-        if (!convertible(init_type.type, type_annotation)) {
+        if (!inter_convertible(convertible(init_type.type, type_annotation), decl.initialiser->id, ctx)) {
             error("type mismatch", data.span, ctx);
             return;
         }
-
 
         ctx.var_types.emplace(id, type_info(type_annotation, value_cat::lvalue));
     }
 }
 
-bool type_checker::convertible(type from, type target) const {
+bool type_checker::inter_convertible(conversion_type type, ast::nodeid id, context &ctx) {
+    switch (type) {
+        case conversion_type::identity:
+            return true;
+        case conversion_type::invalid:
+            return false;
+        case conversion_type::booltint:
+            ctx.conversions.emplace(id, core::type::int_);
+            return true;
+        case conversion_type::inttbool:
+            ctx.conversions.emplace(id, core::type::bool_);
+            return true;
+    }
+}
+
+type_checker::conversion_type type_checker::convertible(type from, type target) const {
     if (from == target) {
-        return true;
+        return conversion_type::identity;
     }
 
     static_assert(static_cast<int>(type::error) == 2, "fix type checking");
 
     if (from == type::error || target == type::error) {
-        return true;
+        return conversion_type::identity;
     }
 
     switch (from) {
         case type::int_: 
             switch (target) {
                 case type::bool_:
-                    return false;
+                    return conversion_type::inttbool;
                 case type::int_:
-                    return true;
+                    return conversion_type::identity;
                 case type::error:
                     UNREACHABLE();
                     break;
@@ -182,9 +196,9 @@ bool type_checker::convertible(type from, type target) const {
         case type::bool_:
             switch (target) {
                 case type::int_:
-                    return false;
+                    return conversion_type::booltint;
                 case type::bool_:
-                    return true;
+                    return conversion_type::identity;
                 case type::error:
                     UNREACHABLE();
                     break;
@@ -196,7 +210,7 @@ bool type_checker::convertible(type from, type target) const {
             break;
     }
 
-    return false;
+    return conversion_type::invalid;
 }
 
 void type_checker::check_block(const ast::block &block, nodedata, context &ctx) {
@@ -256,7 +270,7 @@ type_info type_checker::check_call(const ast::call &call, nodedata data, context
 
             type param_type = info.sig.param_types[i];
 
-            if (!convertible(arg_type.type, param_type)) {
+            if (!inter_convertible(convertible(arg_type.type, param_type), call.arguments[i]->id, ctx)) {
                 error("argument type mismatch", call.arguments[i]->span, ctx);
             }
         }
@@ -273,7 +287,7 @@ type_info type_checker::check_var_assign(const ast::var_assign &var_assign, node
     type_info value_type = check_expr(*var_assign.value, ctx);
     type_info target_type = check_expr(*var_assign.target, ctx);
 
-    if (!convertible(value_type.type, target_type.type)) {
+    if (!inter_convertible(convertible(value_type.type, target_type.type), var_assign.value->id, ctx)) {
         error("type mismatch", data.span, ctx);
         return type_info::error;
     }

@@ -51,6 +51,9 @@ private:
 
     hirid next_hirid();
 
+    bool can_apply_implicit_cast(parser::nodeid id, context &ctx);
+    expr *apply_applicable_implicit_casts(expr *base, parser::nodeid id, context &ctx);
+
     template <class T> 
     stmt *alloc_stmt(T value) {
         void *memory = (*arena_)->allocate(sizeof(stmt), alignof(stmt));

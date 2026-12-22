@@ -51,6 +51,8 @@ expr::expr(hirid id, type_info type, call call): id(id), type(type), value(std::
 
 expr::expr(hirid id, type_info type, function_ref ref): id(id), type(type), value(std::in_place_type<function_ref>, std::move(ref)) {}
 
+expr::expr(hirid id, type_info type, implicit_cast cast): id(id), type(type), value(std::in_place_type<implicit_cast>, std::move(cast)) {}
+
 unary::unary(unarytype op, expr *operand): op(op), operand(operand) {}
 
 return_stmt::return_stmt(std::optional<expr*> value): value(value) {}
@@ -66,6 +68,8 @@ variable::variable(localid id): id(id) {}
 literal::literal(std::int32_t integer): value(integer) {}
 
 literal::literal(bool value): value(value) {}
+
+implicit_cast::implicit_cast(core::type target, expr *operand): target(target), operand(operand) {}
 
 call::call(expr *callee, std::vector<expr*> arguments): callee(callee), arguments(std::move(arguments)) {}
 
