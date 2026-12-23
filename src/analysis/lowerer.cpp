@@ -349,8 +349,8 @@ expr *lowerer::lower_literal(const ast::literal &literal, ast::nodeid id, contex
     type_info type = ctx.types.at(id);
 
     std::visit(core::overloaded {
-        [&hir_literal](std::int32_t integer) {
-            hir_literal.emplace(integer);
+        [&hir_literal](std::uint64_t integer) {
+            hir_literal.emplace(static_cast<std::int32_t>(integer));
         },
         [&hir_literal](bool boolean) {
             hir_literal.emplace(boolean);        
